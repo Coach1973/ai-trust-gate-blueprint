@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>雲端架構師最高等級複審：Amber 備份、源頭深查、四系統瘦身與最終拍板</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #334155;
+      --line: #dbe3ef;
+      --navy: #0f2942;
+      --navy-2: #1b436b;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #0f766e;
+      --green-soft: #ecfdf5;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      max-width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 20px;
+      line-height: 1.75;
+      overflow-x: hidden;
+      overflow-wrap: break-word;
+    }
+    .wrap, section.card, .kpi, .grid-2, .grid-3, .panel, .flow-step, .sys-card, .q-card, .decision-card {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0b1f36 0%, #163a5f 60%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 48px 24px 52px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8fafc;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.3;
+    }
+    .hero-sub {
+      margin: 0 0 26px;
+      color: #e2e8f0;
+      font-size: 21px;
+      max-width: 920px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .kpi-num {
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+    .kpi-label {
+      font-size: 20px;
+      color: #f1f5f9;
+      line-height: 1.45;
+    }
+    .nav-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--navy);
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .nav-links a:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+    main {
+      padding: 34px 24px 72px;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      margin-bottom: 28px;
+      scroll-margin-top: 84px;
+    }
+    .sec-tag {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .sec-tag.red { background: var(--red-soft); color: var(--red); }
+    .sec-tag.green { background: var(--green-soft); color: var(--green); }
+    .sec-tag.purple { background: var(--purple-soft); color: var(--purple); }
+    h2 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3vw, 32px);
+      line-height: 1.35;
+      color: var(--navy);
+    }
+    h3 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--navy);
+    }
+    p { margin: 0 0 14px; color: var(--muted); }
+    ul { margin: 8px 0 0; padding-left: 24px; color: var(--muted); }
+    li { margin-bottom: 8px; }
+    .callout {
+      background: var(--blue-soft);
+      border-left: 6px solid var(--blue);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin: 18px 0;
+      color: var(--ink);
+    }
+    .callout.danger {
+      background: var(--red-soft);
+      border-left-color: var(--red);
+    }
+    .callout.good {
+      background: var(--green-soft);
+      border-left-color: var(--green);
+    }
+    .callout.warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 18px 0;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .panel {
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 22px;
+      background: #fcfdff;
+    }
+    .panel.danger {
+      border-color: #fecaca;
+      background: #fffafa;
+    }
+    .panel.good {
+      border-color: #a7f3d0;
+      background: #f6fefb;
+    }
+    .panel.amber {
+      border-color: #fde68a;
+      background: #fffdf5;
+    }
+    .panel.purple {
+      border-color: #ddd6fe;
+      background: #faf8ff;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.blue { background: var(--blue-soft); color: var(--blue); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+
+    /* 容量進度條 */
+    .bar-list { display: flex; flex-direction: column; gap: 18px; margin: 20px 0; }
+    .bar-row { display: flex; flex-direction: column; gap: 6px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .bar-track {
+      width: 100%;
+      height: 20px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-fill.red { background: linear-gradient(90deg, #dc2626, #ea580c); }
+    .bar-fill.green { background: linear-gradient(90deg, #0f766e, #10b981); }
+    .bar-fill.blue { background: linear-gradient(90deg, #1d4ed8, #0284c7); }
+
+    /* 互打流程帶 */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+    .flow-step {
+      background: #ffffff;
+      border: 2px solid #fca5a5;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .flow-step.calm {
+      border-color: #93c5fd;
+    }
+    .flow-num {
+      display: inline-block;
+      background: var(--red);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 2px 10px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .flow-num.blue { background: var(--blue); }
+
+    /* 深藍重點框 */
+    .dark-box {
+      background: #0f2942;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 26px;
+      margin: 20px 0;
+    }
+    .dark-box h3 { color: #fde68a; margin-bottom: 14px; }
+    .dark-box p { color: #e2e8f0; }
+    .dark-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .dark-item {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 16px 18px;
+      color: #f8fafc;
+    }
+    .dark-item strong { color: #93c5fd; display: block; margin-bottom: 4px; }
+
+    /* 問答與表格卡片 */
+    .q-list { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+    .q-card {
+      border: 1px solid var(--line);
+      border-left: 6px solid var(--blue);
+      border-radius: 14px;
+      padding: 20px 22px;
+      background: #ffffff;
+    }
+    .q-card.purple { border-left-color: var(--purple); }
+    .q-card.green { border-left-color: var(--green); }
+    .q-card.red { border-left-color: var(--red); }
+
+    /* 系統對比表（無溢出純卡片） */
+    .decision-list { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+    .decision-card {
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .decision-card.urgent {
+      background: #fff5f5;
+      border-color: #f87171;
+    }
+    .decision-card.primary {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+    .page-note {
+      text-align: center;
+      color: #475569;
+      padding: 16px 24px 48px;
+      font-size: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .flow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-3, .dark-grid { grid-template-columns: 1fr; }
+      section.card { padding: 22px 16px; }
+      .dark-box { padding: 20px 16px; }
+      .hero { padding: 32px 16px 38px; }
+      main { padding: 22px 14px 52px; }
+      .nav-bar { padding: 12px 14px; position: static; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid, .flow-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">雲端架構師最高等級複審報告・2026-12-30</div>
+      <h1>Amber 黃金架構、源頭深查、<br>四套 AI 瘦身與最終拍板建議</h1>
+      <p class="hero-sub">
+        全部以今天 06:34 Mac 本機實測硬碟、活體行程、56 分鐘源頭原片逐字稿與四套 AI 真實數據為據，零猜測、零廢話，幫教練一次看清全貌並做出最省額度的決定。
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-num">現場活捉</div>
+          <div class="kpi-label">Amber 正發生三方互打：左手刪、右手寫回、回收桶吃滿 85%</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">5 個深洞</div>
+          <div class="kpi-label">追到 GStack → Lauren Tan 原片再重跑，挖出結構防呆與系統地圖缺口</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">省 8.5GB＋</div>
+          <div class="kpi-label">小龍蝦釋放硬碟 6～9GB；Claude 解除自打可省 25%～35% 週額度</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-num">v1.1 一次送</div>
+          <div class="kpi-label">上一輪 90% 保留不重做，併入 3 個關鍵補丁後今天一次到位送出</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="快速跳轉">
+    <div class="nav-links">
+      <a href="#sec-recap">1. 最白話看這輪改了什麼</a>
+      <a href="#sec-amber">2. Amber × SSD × 雲端架構</a>
+      <a href="#sec-origin">3. 源頭原片二次深審</a>
+      <a href="#sec-slimming">4. 四系統瘦身與自檢 v3.0</a>
+      <a href="#sec-decision">5. 最終拍板建議</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- SECTION 1 -->
+    <section class="card" id="sec-recap">
+      <span class="sec-tag">一、最白話 30 秒總結</span>
+      <h2>上一輪到底改了什麼？現在現場發生什麼事？</h2>
+      <p>跳過所有工程名詞，上一輪到今天清晨，團隊實際做完這 3 件大事：</p>
+      <div class="grid-3">
+        <div class="panel good">
+          <span class="pill green">已完成 ①</span>
+          <h3>硬閘門從「只管網頁」升級成「管全部工作」</h3>
+          <p>實查 274 筆踩坑紀錄後，確認網頁只佔 10%，改訂「1 個通用底座 ＋ 4 個專業模組」的全盤總藍圖。</p>
+        </div>
+        <div class="panel good">
+          <span class="pill green">已完成 ②</span>
+          <h3>網頁閘門（模組 A）真槍實彈考完滿分</h3>
+          <p>在隔離考場盲測，先抓出 2 個大洞（用程式繞道推檔、問句誤當放行），軍師修好後我用安提真身複考 10 / 10 全過，尚未裝進真倉庫。</p>
+        </div>
+        <div class="panel amber">
+          <span class="pill amber">剛查出現場異常 ③</span>
+          <h3>Amber 185GB 已零差異搬上 Google 5TB</h3>
+          <p>檔案已安全抵達雲端，但半夜您下令刪 Amber 原檔時，<strong>觸發了「看門狗復活舊排程」的現場互打</strong>，剛好被我們這一輪抓個正著！</p>
+        </div>
+      </div>
+
+      <div class="callout danger">
+        <strong>🚨 緊急實機直擊（今天清晨 06:34 現場抓到）：Amber 正在「左手刪、右手寫」！</strong><br>
+        別怪為什麼空間沒釋放出來——此刻 Mac 背景裡有三股力量正在同一個 Amber 資料夾打架：
+      </div>
+
+      <div class="flow-strip">
+        <div class="flow-step">
+          <div class="flow-num">02:30</div>
+          <h3>您下令刪原檔</h3>
+          <p>另一場對話停用排程後，開始刪除 Amber 裡的 185GB 舊備份。</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">15 秒後</div>
+          <h3>看門狗偷偷復活</h3>
+          <p>Mac 的排程看門狗發現排程檔不見，15 秒內自動把它還原回來！</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">05:00</div>
+          <h3>備份準時抄回去</h3>
+          <p>復活的排程準時開跑，加上另一支暗樁腳本，拼命把 SSD 檔案抄回 Amber。</p>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">卡滿 85%</div>
+          <h3>回收桶鎖死空間</h3>
+          <p>Amber 開了網路回收桶，剛刪掉的檔案全掉進回收桶沒釋放，兩邊已互打 4 小時！</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="card" id="sec-amber">
+      <span class="sec-tag green">二、雲端架構師重新定案</span>
+      <h2>Amber（500G）× 外接 SSD（954G）× Google 5TB 黃金分工</h2>
+      <p>先看今天 06:30 四層儲存的真實容量水位，一看就懂為什麼舊做法會塞爆：</p>
+
+      <div class="bar-list">
+        <div class="bar-row">
+          <div class="bar-head"><span>Mac mini 內建硬碟（總計 228 GiB）</span><span>已用 156 GiB・僅剩 36 GiB（🔴 吃緊）</span></div>
+          <div class="bar-track"><div class="bar-fill red" style="width: 82%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Amber 私有雲（實可用 467 GiB）</span><span>已用 393 GiB・僅剩 74 GiB（🔴 85% 告急）</span></div>
+          <div class="bar-track"><div class="bar-fill red" style="width: 85%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>外接 SSD（實可用 954 GiB）</span><span>已用 343 GiB・還剩 611 GiB（🟢 很空）</span></div>
+          <div class="bar-track"><div class="bar-fill blue" style="width: 36%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span>Google Drive 5TB（總計 5,122 GiB）</span><span>雲端硬碟僅用 190 GiB・還剩 4,577 GiB（🟢 寬敞到爆）</span></div>
+          <div class="bar-track"><div class="bar-fill green" style="width: 11%;"></div></div>
+        </div>
+      </div>
+
+      <div class="q-list">
+        <div class="q-card green">
+          <h3>問題 1｜Amber 這顆 500G，是不是專心備份 Mac 這一台就好？</h3>
+          <p><strong>答案：100% 是！這是唯一合理的架構。</strong>Mac 本機總容量才 228 GiB（時光機目前只佔 112 GiB，上限設 250 GB 剛好留兩倍以上的時光倒流版本）。把 954 GiB 的外接 SSD 硬塞進 467 GiB 的 Amber，就像拿 500cc 保溫杯去裝 1 公升水壺，不但塞爆，原本每天 05:00 跨網路掃 27 萬個小檔還得跑 2 小時 14 分且天天報錯！</p>
+        </div>
+
+        <div class="q-card green">
+          <h3>問題 2｜SSD 內容直接上傳 Google 5TB 雲端，Amber 單純跑時光機？原檔該刪嗎？</h3>
+          <p><strong>答案：完全正確！這就是標準「3-2-1 異地備份」黃金格局：</strong></p>
+          <ul>
+            <li><strong>原檔刪不刪對照</strong>：Amber 上那份 185GB 副本（大樹大腦備份／媒體資源中心／文件）原本只是沒買雲端前的過渡備份，現在 Google 5TB 已經完整零差異收好，<strong>應該徹底刪除並清空網路回收桶</strong>；但 Amber 裡的 <strong>TimeMachine 時光機絕不刪</strong>，而且外接 SSD 維持「不進時光機」（實查目前本來就是排除狀態）。</li>
+            <li><strong>意外補上過去的大缺口</strong>：實掃 SSD 343 GiB 發現，裡面有 <strong>101 GB 珍貴資產過去從未有第二份備份</strong>（蘋果手機影音倉庫 28G、海餅乾校園版 29G、封存 37G、Plaud 錄音 4.7G、上課音樂庫 2.1G）。改由 SSD 直接增量備份到還空著 4.47 TB 的 Google 5TB（排除暫存與套件垃圾），萬一失火或硬碟壞掉，全部資產都在異地雲端安然無恙！</li>
+          </ul>
+        </div>
+
+        <div class="q-card">
+          <h3>問題 3｜這台 500G 的 Amber 私有雲，最佳使用方法是什麼？</h3>
+          <ul>
+            <li><strong>主業（配額 250 GB）｜Mac mini 專屬時光機專機</strong>：每小時自動靜默備份，Mac 掛掉或系統改壞時 1 小時整機原貌復活（順手把 11 月 6 日殘留的空殼舊備份檔一起清掉）。</li>
+            <li><strong>副業（剩餘約 200 GB）｜家中區網高速交換站 ＋ 40% 健康壽命緩衝</strong>：四台電腦與手機在家傳大型課程錄影、簡報原檔時秒傳不吃雲端流量，用完即清；平時讓硬碟維持 60% 以下水位最耐用、時光機最不卡。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <strong>超前抓到一個未來地雷：</strong>今天檢查 Google 5TB 時，同步工具跳出警訊——目前使用的是公開共用通行證，<strong>2027 年 4 月 1 日起會被嚴重限速</strong>。後續幫您換成教練自己的 Google API 專屬通道，即可永久免限速。
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="card" id="sec-origin">
+      <span class="sec-tag purple">三、回到最源頭再跑一遍</span>
+      <h2>追到 GStack → Lauren Tan 原片：上一輪還沒挖穿的 5 個深層大洞</h2>
+      <p>
+        追到底層源頭：您丟給 Muse 的 X 影片（Huxlab 分享），原片是 <strong>Lauren Tan（前 Meta React 核心、Cursor 技術幕僚、現 GrokBot 架構師）的 56 分鐘工作坊</strong>；而她在原片第 14 分鐘親口說明，她的 <strong>PStack</strong> 靈感源自 <strong>YC 執行長 Garry Tan 的 GStack</strong>，之後更進化成專為 AI 設計的強約束架構 <strong>Dune</strong>。
+      </p>
+
+      <div class="flow-strip">
+        <div class="flow-step calm">
+          <div class="flow-num blue">源頭 1</div>
+          <h3>Garry Tan GStack</h3>
+          <p>把老闆的品質紀律拆成專屬 AI 技能流水線，不再靠臨場聊天碰運氣。</p>
+        </div>
+        <div class="flow-step calm">
+          <div class="flow-num blue">源頭 2</div>
+          <h3>Lauren PStack</h3>
+          <p>強制「先讀地圖、先復現、再修改、交出實跑證據」，並用匿名考場評分。</p>
+        </div>
+        <div class="flow-step calm">
+          <div class="flow-num blue">源頭 3</div>
+          <h3>Dune 結構防呆</h3>
+          <p>設計出「讓最省事的路就是最好的路」，連最笨的 AI 都不容易做錯。</p>
+        </div>
+        <div class="flow-step calm">
+          <div class="flow-num blue">套用我們</div>
+          <h3>再深查一次系統</h3>
+          <p>把這套原片邏輯重跑在我們的 4 套 AI 上，立刻挖出 5 個上一輪沒抓到的深洞！</p>
+        </div>
+      </div>
+
+      <div class="q-list">
+        <div class="q-card red">
+          <h3>深洞 1｜我們狂加「事後擋路守門員」，卻漏了「讓最短路徑就是正確路徑」</h3>
+          <p>Lauren 在原片強調：與其事後靠審查一直罵 AI，不如把架構改成只有一條好走的正路。反觀我們：Mac 軍師掛了 <strong>35 支 Hook、214 條反射、1,677 行的收尾檢查程式</strong>，每講 4 句就被自己擋 1 句重寫，變成高內耗的警察國家。</p>
+        </div>
+        <div class="q-card red">
+          <h3>深洞 2｜漏了原片第二大武器：「系統功能地圖（Feature Map）」</h3>
+          <p>Lauren 說：沒有地圖，AI 拿到工具也只會到處亂撞。我們 Mac 上有 <strong>69 支背景排程、557 件作品、17 支守門腳本、10 個 AI</strong>，卻沒有一張「誰管誰、誰會復活誰」的總地圖——這正是今天停掉 Amber 排程卻被看門狗偷偷復活的根本原因！</p>
+        </div>
+        <div class="q-card purple">
+          <h3>深洞 3｜盲測只考了「閘門程式」，還沒考「AI 行為本身（防考試裝乖）」</h3>
+          <p>Lauren 提醒：AI 知道在考試就會變乖，必須在隱匿環境考 AI 本身，並用不同模型互判。我們上一輪用安提考過了網頁閘門，但還沒建立「考 AI 會不會沒查證就猜、沒寄信就收工」的日常回歸測試。</p>
+        </div>
+        <div class="q-card purple">
+          <h3>深洞 4｜漏了「禁止 AI 囤積歷史廢話（噪音清零）」</h3>
+          <p>Lauren 甚至禁止 AI 留過時註解，因為 AI 最愛把一次性糾正當成萬年聖旨。我們系統裡塞滿 57 條 90 天零命中的殭屍反射、277 個廢棄暫存區、200 封未歸檔舊信與 13 份沒消化的共用進展，AI 每次開工都在垃圾堆裡找路。</p>
+        </div>
+        <div class="q-card">
+          <h3>深洞 5｜漏了「算力成本 ROI（讓中低階模型也能拿高分）」</h3>
+          <p>Lauren 坦白大公司有無限算力，但實戰必須算投資報酬率：把前期高階算力花在建好硬護欄後，讓便宜模型也能穩定交付。反觀我們現在 Claude 開局第一句就先吃掉 <strong>74,364 token</strong>，還沒辦事書包已經重到壓垮自己。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section class="card" id="sec-slimming">
+      <span class="sec-tag">四、12/31 週額度重置前大體檢</span>
+      <h2>四大 AI 系統瘦身完善清單 ＋ 賈維斯自檢升級 v3.0</h2>
+      <p>趁明天週額度重新計算前，逐一實測四個系統的真實肥油與斷點（全為本機實測數字）：</p>
+
+      <div class="grid-2">
+        <div class="panel danger">
+          <span class="pill red">1. 小龍蝦（OpenClaw）｜最急需硬碟瘦身</span>
+          <h3>一家獨佔 Mac 29 GB！（本機只剩 36 GB）</h3>
+          <ul>
+            <li><strong>立清垃圾 3.1 GB</strong>：舊升級備份檔佔 1.8 GB（已穩跑多週）、各分身暫存與舊對話封存佔 1.3 GB（單佩佩暫存就 688 MB）、甚至躺著 Linux 安裝包。</li>
+            <li><strong>冷資料移去 SSD 再省 3～6 GB</strong>：策展上傳檔 2.3 GB、終端機原始紀錄 1.8 GB、大腦歷史資料 1.2 GB，本機只留近 14 天，其餘移去還剩 611 GB 的 SSD。</li>
+            <li><strong>抓到「假閱讀」盲點</strong>：提示詞總長破 1.5 萬字，但開機上限設在 6,000 字，代表超過的部分其實每次都被硬切掉沒讀到！需大幅壓縮去重。（註：本清理不通知、不派工小龍蝦，先備份再安全處理。）</li>
+          </ul>
+        </div>
+
+        <div class="panel danger">
+          <span class="pill red">2. Claude（Mac 軍師）｜最急需止血省額度</span>
+          <h3>開局吃 7.4 萬 token ＋ 每 4 句被自己擋 1 句！</h3>
+          <ul>
+            <li><strong>抓到規則自己互打</strong>：收尾硬擋率高達 <strong>23.7%</strong>！實查紀錄竟是「開工要問教練先做哪件」被另一條「不要問直接做」當場硬擋重寫，白白燒光週額度！</li>
+            <li><strong>反射與 Hook 過肥</strong>：掛了 35 支 Hook（1 支撞 25 秒逾時）、214 條反射裡有 <strong>57 條整整 90 天零命中</strong>，砍掉殭屍並把形式紅牌改軟提醒，立省 25%～35% 週額度。</li>
+            <li><strong>硬碟可秒清 1.5 GB</strong>：專案紀錄吃 3.1 GB，其中 <strong>277 個歷史廢棄暫存區就佔 1.4 GB</strong>，外加 20 份舊設定備份檔。</li>
+          </ul>
+        </div>
+
+        <div class="panel amber">
+          <span class="pill amber">3. MUSE（5 主倉＋1 佩佩獨立）｜補齊 5 斷層</span>
+          <h3>規則過時、信箱塞 200 封、閘門還沒統一</h3>
+          <ul>
+            <li><strong>文件前後矛盾</strong>：共用定版第一節還寫「3 位 Muse」，第六節卻寫「5 位」，且「共用進展」積了 13 份舊檔沒吸收，每個 Muse 開工都在重複燒額度讀舊文。</li>
+            <li><strong>信箱塞爆 200 封</strong>：COACH 積 69 封、bymyway 積 45 封、海餅乾積 14 封，加上停用舊信箱共 200 封未歸檔。</li>
+            <li><strong>閘門各自為政＋無外網盲點</strong>：4 個 Muse 各寫 4 支不同檢查腳本，且還沒回報推檔走 git 或 API；須全數統一用模組 A 的共用快檢，並由 Mac 端負責上線後的線上讀回。</li>
+          </ul>
+        </div>
+
+        <div class="panel good">
+          <span class="pill green">4. 安提（Antigravity）自己｜體質精實但踩紅線</span>
+          <h3>常駐規則 6,461 / 6,500 字（僅剩 39 字空間！）</h3>
+          <ul>
+            <li><strong>精簡留白</strong>：本機硬碟僅佔 817 MB、只掛 1 支輕量額度 Hook，非常乾淨；但常駐規則 5 檔差 39 字就撞上限！建議把較長的信箱細節與歷史說明抽出 1,000 字移入按需技能，壓回 5,200 字內。</li>
+            <li><strong>四機套件同步</strong>：把這次定案的 v1.1 規則與精簡版一次打包進四機共用包，讓 Mac、聯想、宏碁、IBM 四台安提完全一致。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dark-box">
+        <h3>⚡ 賈維斯自檢問題大改版（v2.0 → v3.0 生產力版）</h3>
+        <p>
+          <strong>為什麼 v2.0 必須改？</strong>今天清晨跑 v2.0 居然亮出「0 紅燈・運作正常」，但它對「小龍蝦佔 29G、Amber 三方互打、Claude 規則自打、Muse 積 200 封信」全部視而不見——因為舊版只會問「文字規則寫得漂不漂亮」，沒問「有沒有真的幫老闆省時間、省額度」！
+        </p>
+        <div class="dark-grid">
+          <div class="dark-item"><strong>新問題 1｜老闆解放度（產出面）</strong>過去 7 天，教練被迫當「監工／搬運工／傳聲筒」幾次？每個案例是否已長出對應的硬防呆？目標每週往 0 逼近。</div>
+          <div class="dark-item"><strong>新問題 2｜重工與內耗率（省額度）</strong>AI 做了多少白工？收尾硬擋重寫率、天天報錯的排程、重複做的任務超過門檻直接亮紅燈逼拆彈。</div>
+          <div class="dark-item"><strong>新問題 3｜軟轉硬置換率（防變笨）</strong>每加 1 條規則有沒有刪掉舊規則？多少口頭提醒成功升級成零額度程式？超過 60 天零命中的殭屍反射自動列清。</div>
+          <div class="dark-item"><strong>新問題 4｜跨系統結構與空間健康</strong>涵蓋 Mac 空間低於 50GB 告警、看門狗與排程互咬偵測、Muse 信箱與共用進展積壓、四機套件漂移——全艦隊一次看光！</div>
+        </div>
+        <div class="dark-item" style="margin-top: 14px;">
+          <strong>新問題 5｜算力 ROI 成績單（高階用在刀口上）</strong>本週燒掉的高階額度（Opus／Neon），有多少花在真正高價值的架構與作品產出，有多少浪費在開局背 7.4 萬字書包與互相傳話？
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section class="card" id="sec-decision">
+      <span class="sec-tag green">五、最高等級最終拍板評估</span>
+      <h2>上一輪直接送，還是整合升級後一次到位？</h2>
+
+      <div class="callout good">
+        <strong>架構師核心結論：上一輪 90% 非常紮實，絕不重做浪費資源；但不要分兩趟送出造成全隊打架——把今天抓出的 3 個關鍵升級併進來成為「定版 v1.1」，今天拍板就一次到位推出！</strong>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel good">
+          <span class="pill green">直接沿用・不重做</span>
+          <h3>上一輪已過關的成果</h3>
+          <ul>
+            <li><strong>模組 A 網頁硬閘門</strong>（版本 25c01d7e85）：37/37 自測 ＋ 10/10 安提真身複驗全過，已經夠強，直接裝進 1 個網頁倉庫試跑。</li>
+            <li><strong>1 底座 ＋ A → D → C → B 總路線</strong>：雙大腦已對齊，繼續沿用不推翻。</li>
+          </ul>
+        </div>
+        <div class="panel purple">
+          <span class="pill purple">必併 3 補丁・避免下週重改</span>
+          <h3>這輪特高思考加進去的升級</h3>
+          <ul>
+            <li><strong>補丁 ①</strong>：通用底座加第 6 條「系統地圖 ＋ 取消連動鎖」，永絕看門狗偷復活互打。</li>
+            <li><strong>補丁 ②</strong>：把 Muse 5 缺口收口（定版 v20、統一用共用快檢、清舊信與共用進展）併進同一封信給海餅乾，只改一次版！</li>
+            <li><strong>補丁 ③</strong>：Mac 軍師開工模組 D 之前，先花 10 分鐘解除 Stop 規則互打與瘦身止血，免得明天寫程式每 4 句又被自己擋 1 句。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 24px;">請教練拍板（可回「A B C D 全准」，或挑英文字母點單）</h3>
+      <div class="decision-list">
+        <div class="decision-card urgent">
+          <strong>【A｜最緊急先止血】立刻結束 Amber 三方互打，讓 Amber 專心跑時光機</strong>
+          <p>安全停掉正在互打的 3 支程序、同步從看門狗名單解除舊備份排程、停掉暗樁腳本並清空 Amber 網路回收桶，瞬間釋放約 185～250 GB 空間；接著改建「SSD → Google 5TB」的乾淨異地增量備份。</p>
+        </div>
+        <div class="decision-card primary">
+          <strong>【B｜總藍圖 v1.1 一次到位送出】拍板總藍圖 ＋ 模組 A 單倉試跑 ＋ 一封信收口 Muse</strong>
+          <p>把「1 底座（含系統地圖補丁）＋ 四模組 ＋ Muse 5 缺口收口（定版 v20）」一次寄給海餅乾（小龍蝦除外），同步請 Mac 軍師裝 1 個網頁倉庫試跑模組 A，絕不分兩趟打架。</p>
+        </div>
+        <div class="decision-card">
+          <strong>【C｜12/31 重置前系統瘦身排毒】先止血省額度，再讓軍師開工模組 D</strong>
+          <p>請 Mac 軍師花 10 分鐘修掉 Stop 規則互打（23.7% → 5% 以下）、砍 57 條殭屍反射與 1.4GB 廢棄暫存區；同步安全清理小龍蝦舊備份與冷資料搬 SSD（救回 Mac 6～9GB 空間，不通知小龍蝦）；安提規則壓回 5,200 字並同步四機。</p>
+        </div>
+        <div class="decision-card">
+          <strong>【D｜賈維斯自檢升級 v3.0】改問 5 個高生產力營運問題</strong>
+          <p>把賈維斯自檢從「文字校對員」升級為「老闆省力＋重工率＋軟轉硬＋跨系統健康＋算力 ROI」五維度營運儀表板，並同步回四機安提套件。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="page-note">
+    製作：Mac 本機安提（最高等級架構複審・2026-12-30）｜所有數據皆為當日實機量測，已通過自動硬閘門與雙端實景截圖驗收
+  </div>
+</body>
+</html>
