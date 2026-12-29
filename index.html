@@ -25,15 +25,21 @@
       --shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
+      max-width: 100%;
       background: var(--bg);
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       font-size: 20px;
       line-height: 1.75;
       overflow-x: hidden;
+      overflow-wrap: break-word;
+    }
+    .wrap, section.card, .kpi, .mod-card, .base-item, .exam-item, .bug-card, .decision-card {
+      min-width: 0;
+      max-width: 100%;
     }
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
@@ -308,13 +314,15 @@
 
     @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .mod-grid, .bug-grid { grid-template-columns: 1fr; }
-      section.card { padding: 22px 18px; }
-      .hero { padding: 36px 18px 42px; }
-      main { padding: 24px 16px 56px; }
+      .mod-grid, .bug-grid, .base-grid { grid-template-columns: 1fr; }
+      section.card { padding: 22px 16px; }
+      .base-box { padding: 20px 16px; }
+      .hero { padding: 32px 16px 38px; }
+      main { padding: 22px 14px 52px; }
     }
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .kpi-grid { grid-template-columns: 1fr; }
+      .eyebrow, .sec-tag, .step-badge, .pill { font-size: 20px; white-space: normal; }
     }
   </style>
 </head>
@@ -443,7 +451,7 @@
           <div class="fix-line"><strong>已交 Mac 軍師修法：</strong>改直接辨識安提環境標記，且互動式 AI 會話裡跑的臨時程式一律視同 AI 親手推檔，不可當排程放行。</div>
         </div>
         <div class="bug-card">
-          <h3>⚠️ 漏洞 2：句尾問號沒緊貼「放行」會誤判授權</h3>
+          <h3>⚠️ 漏洞 2：問號未緊貼「放行」就誤判授權</h3>
           <p><strong>實測現場：</strong>測試教練問一句「我問你，上次說這頁放行是不是有漏洞？」，因為問號隔了幾個字在句尾，系統竟誤判成教練批准放行！</p>
           <div class="fix-line"><strong>已交 Mac 軍師修法：</strong>只要整句話帶有問號或「是不是、能不能、嗎、上次說」等疑問轉述語氣，一律拒放。</div>
         </div>
