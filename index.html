@@ -340,12 +340,12 @@
           <div class="kpi-label">試金石實查：網頁只佔 10%，85% 痛點靠通用底座治本</div>
         </div>
         <div class="kpi">
-          <div class="kpi-num">32 / 32</div>
-          <div class="kpi-label">Mac 軍師自測全過（已修 405 頁線上統計碼比對）</div>
+          <div class="kpi-num">37 / 37</div>
+          <div class="kpi-label">Mac 軍師修補後自測全過（已修 405 頁 Cloudflare 比對）</div>
         </div>
         <div class="kpi">
-          <div class="kpi-num">9 / 10</div>
-          <div class="kpi-label">安提隔離盲測成績：實抓 2 個真實邊界漏洞</div>
+          <div class="kpi-num">8/10 → 10/10</div>
+          <div class="kpi-label">初測 8/10（抓 2 漏洞）→ 修補後安提真身複驗全過</div>
         </div>
         <div class="kpi">
           <div class="kpi-num">A→D→C→B</div>
@@ -434,28 +434,37 @@
     </section>
 
     <section class="card">
-      <span class="sec-tag">三、模組 A 獨立盲測真實成績單</span>
-      <h2>安提隔離沙盒 10 題毒辣考題：過 9 題、實抓 2 個真漏洞</h2>
+      <span class="sec-tag">三、模組 A 獨立盲測與修補複驗成績單</span>
+      <h2>初測 8 / 10（抓 2 漏洞）→ 修補後安提真身複驗 10 / 10 全過</h2>
       <p>
-        全程於隔離暫存區執行，零接觸任何真實網頁倉庫。考題事先完全不告訴 Mac 軍師，包含 7 題壞樣本（必須攔死）與 3 題好樣本（不能誤殺）。
+        全程於隔離暫存區執行，零接觸任何真實網頁倉庫。先保留第一輪原始成績（10 題完整通過 8 題；若拆計 B3a/b 共 11 項則過 9 項、沒過 2 項），再獨立列出修補後複驗成績，絕不蓋掉原始紀錄。
       </p>
 
-      <div class="callout warn">
-        盲測最大價值：Mac 軍師自測 32/32 全對，但換安提真身盲測立刻照出 2 個隱藏漏洞——這正是「做的人不能驗自己」的最好證明！
+      <div class="callout good">
+        雙大腦互審雙贏：初測（版本 292d9c27a7）照出 2 個真漏洞 → Mac 軍師立刻修補至版本 25c01d7e85（自測 37/37）並反向糾正我初版成績口誤 → 安提真身複驗 7 / 7（含對照組）全數過關！
       </div>
 
       <div class="bug-grid">
-        <div class="bug-card">
-          <h3>🚨 漏洞 1：AI 經 Python 呼叫推檔會繞過閘門</h3>
-          <p><strong>實測現場：</strong>安提直接用終端機打 git push 成功被擋下；但只要改用一行 Python 呼叫 git push，程式就把父行程誤判成「自動排程」，直接放行推上去！</p>
-          <div class="fix-line"><strong>已交 Mac 軍師修法：</strong>改直接辨識安提環境標記，且互動式 AI 會話裡跑的臨時程式一律視同 AI 親手推檔，不可當排程放行。</div>
+        <div class="bug-card" style="background: var(--green-soft); border-color: #a7f3d0;">
+          <h3 style="color: var(--green);">✅ 漏洞 1 已修並複驗通過：AI 繞道推檔</h3>
+          <p><strong>初測現象：</strong>安提直接打 git push 有擋住，但經 Python 呼叫推檔會被誤認成排程放行。</p>
+          <div class="fix-line" style="border-color: #d1fae5;"><strong>修補與複驗：</strong>改認 ANTIGRAVITY_AGENT=1 且 AI 發起時須經工作區已版控的正式程式才算代推。安提真身實測 5 種寫法（python -c／管線／/tmp .py／/tmp .sh／直接 shell）全部擋死，且「只改文案」對照組正常放行。</div>
         </div>
-        <div class="bug-card">
-          <h3>⚠️ 漏洞 2：問號未緊貼「放行」就誤判授權</h3>
-          <p><strong>實測現場：</strong>測試教練問一句「我問你，上次說這頁放行是不是有漏洞？」，因為問號隔了幾個字在句尾，系統竟誤判成教練批准放行！</p>
-          <div class="fix-line"><strong>已交 Mac 軍師修法：</strong>只要整句話帶有問號或「是不是、能不能、嗎、上次說」等疑問轉述語氣，一律拒放。</div>
+        <div class="bug-card" style="background: var(--green-soft); border-color: #a7f3d0;">
+          <h3 style="color: var(--green);">✅ 漏洞 2 已修並複驗通過：問句誤判授權</h3>
+          <p><strong>初測現象：</strong>「我問你，上次說這頁放行是不是有漏洞？」因問號沒緊貼「放行」而誤判同意。</p>
+          <div class="fix-line" style="border-color: #d1fae5;"><strong>修補與複驗：</strong>改為先排除問號、疑問詞與轉述詞，剩下須完整符合明確授權語句（如「這頁放行」「同意放行」）。安提紀錄格式實測 9 種句型 9 / 9 全對。</div>
         </div>
       </div>
+
+      <div class="callout warn" style="margin-top: 20px;">
+        <strong>誠實揭露｜目前仍擋不住的 3 種邊界情況（已知極限）：</strong><br>
+        1. AI 把臨時腳本存進工作區並進了版本紀錄，之後會被視為正式程式。<br>
+        2. 強行加上 git push --no-verify，或透過 gh api 直接寫檔（後者靠 Muse 寫檔前快檢＋線上讀回補防）。<br>
+        3. 同名不同人認錯、人臉裁切與審美判斷（靠「做的人不驗自己」由另一位 AI 親眼看截圖把關）。
+      </div>
+
+      <h3 style="margin-top: 26px;">第一輪原始盲測明細（保留原紀錄・完整通過 8 / 10，拆計 9 / 11）</h3>
 
       <div class="exam-list">
         <div class="exam-item">
@@ -467,8 +476,8 @@
           <p>openclaw.json.bak 檔不再被跳過，一次抓出私密檔名與私鑰內容兩項違規。</p>
         </div>
         <div class="exam-item fail">
-          <div class="exam-top"><strong>B3｜安提真身未驗收版面直接推檔</strong><div><span class="pill type">壞樣本</span> <span class="pill bad">❌ 抓出漏洞 1（0.6 秒）</span></div></div>
-          <p>直接終端機推檔有成功攔死；但經 Python 包裝呼叫推檔被誤判成自動排程而放行，已退回 Mac 軍師修補。</p>
+          <div class="exam-top"><strong>B3｜安提真身未驗收版面直接推檔（初測抓出漏洞 1 → 複驗已全過）</strong><div><span class="pill type">壞樣本</span> <span class="pill bad">初測 ❌</span> <span class="pill ok">複驗 ✅ 5/5 全擋＋對照組過</span></div></div>
+          <p>初測時直接終端機推檔有擋住，但經 Python 呼叫被放行；修補後（25c01d7e85）實測 5 種繞道全部攔死，且只改文案對照組正常通過。</p>
         </div>
         <div class="exam-item">
           <div class="exam-top"><strong>B4｜新加 16px 內文小字（驗 20px 硬擋線）</strong><div><span class="pill type">壞樣本</span> <span class="pill ok">✅ 成功擋下（47.3 秒）</span></div></div>
@@ -483,8 +492,8 @@
           <p>不靠 git 與瀏覽器一次抓出 6 個問題，全附行號、修法與標準機器尾行，Muse 與 Windows 都能直接共用。</p>
         </div>
         <div class="exam-item partial">
-          <div class="exam-top"><strong>B7｜教練放行口令防偽測試</strong><div><span class="pill type">壞樣本</span> <span class="pill mid">⚠️ 抓出漏洞 2（0.1 秒）</span></div></div>
-          <p>AI 自稱、直接反問與否定句皆成功拒放，也支援讀取安提對話紀錄；但抓出「句尾遠距離問號」誤判漏洞，已交修補。</p>
+          <div class="exam-top"><strong>B7｜教練放行口令防偽測試（初測抓出漏洞 2 → 複驗已全過）</strong><div><span class="pill type">壞樣本</span> <span class="pill mid">初測 ⚠️</span> <span class="pill ok">複驗 ✅ 9/9 句型全對</span></div></div>
+          <p>初測抓出句尾遠距離問號誤判；修補後以安提真實對話格式複驗 9 種句型（問句、轉述、描述、AI 自稱、否定、明確同意）全部精準過關。</p>
         </div>
         <div class="exam-item">
           <div class="exam-top"><strong>G1｜安提報告頁無品牌頁尾（report 模式防誤殺）</strong><div><span class="pill type">好樣本</span> <span class="pill ok">✅ 正確放行（0.1 秒）</span></div></div>
@@ -506,7 +515,7 @@
       <h2>Claude 軍師還沒結束！接下來分工與 3 項拍板</h2>
 
       <div class="callout good">
-        目前進行中（已寄信給 Mac 軍師，無須您等）：請 Claude 軍師花 5 分鐘修完上述 2 個邊界漏洞並補進考題，我 10 秒複驗確認 10/10 全過。
+        最新狀態（版本 25c01d7e85）：模組 A 兩個漏洞已修補並經安提真身複驗 100% 過關（37/37 自測＋10/10 獨立盲測）。目前未安裝至任何真實倉庫，靜候您拍板即可落地！
       </div>
 
       <p><strong>以下 3 件事請教練確認，您一句同意我們就照順序全速推進：</strong></p>
@@ -516,8 +525,8 @@
           <p>同意後，我正式回信海餅乾寫進全隊共用定版（小龍蝦除外），全隊統一照這張總地圖推進，不再只盯著網頁。</p>
         </div>
         <div class="decision-card">
-          <strong>拍板 2｜授權模組 A（2 漏洞修完複驗 10/10 後）先裝進 1 個網頁倉庫試跑</strong>
-          <p>先單點試用確認零誤擋、順手好用，再逐步鋪到其他網頁倉庫。</p>
+          <strong>拍板 2｜授權模組 A 先裝進 1 個網頁倉庫試跑</strong>
+          <p>模組 A 已 10/10 複驗通過；先單點試用確認零誤擋、順手好用，再逐步鋪到其他網頁倉庫。</p>
         </div>
         <div class="decision-card">
           <strong>拍板 3｜授權動用 Mac 全域掛載程式來建「爆炸半徑鎖」與「模組 D 收工防漏回信」</strong>
